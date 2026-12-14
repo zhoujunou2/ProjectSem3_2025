@@ -3,9 +3,9 @@
 Repository: https://github.com/zhoujunou2/ProjectSem3_2025
 
 A Raspberry Pi soil-moisture / temperature project for the Project Semester 3
-assignment. The repository currently contains a reproducible **synthetic-data
-prototype** of the Part 3 data-analysis pipeline and the Part 1 Agile planning
-artefacts:
+assignment. The repository contains the Part 1 Agile planning artefacts, the
+Part 2 digital bench validation of the soil-moisture sensor, and a reproducible
+**synthetic-data prototype** of the Part 3 data-analysis pipeline:
 
 1. Generate a two-day, 30-minute-resolution synthetic sensor dataset (soil
    moisture and temperature) because the kit has no ADC for the analog soil
@@ -20,23 +20,29 @@ artefacts:
    2026-12-14 14:00–23:30), with RMSE, MAE and R², and save prediction figures
    and a metrics table.
 
-> **Simulation disclosure.** All measurements in this repository are synthetic.
-> No physical sensor readings were collected. The assignment permits simulated
-> sensor data if this is declared in the report. The limitation and rationale
-> are recorded in `data/raw/simulated_sensor_data_meta.json` and should also be
-> stated in the report.
+> **Simulation disclosure.** The Part 3 forecasting dataset is synthetic: no
+> continuous physical soil-moisture or temperature series were collected. The
+> assignment permits simulated sensor data if this is declared in the report;
+> the rationale is recorded in `data/raw/simulated_sensor_data_meta.json` and
+> should also be stated in the report. A separate Part 2 bench test did record
+> real **digital** (HIGH/LOW) soil-moisture readings; see "Part 2 hardware
+> validation" below.
 
-> **Current scope.** This repository is the Part 3 analysis-pipeline prototype
-> and Part 1 Agile package. The pipeline was executed on the PC because the
-> Raspberry Pi currently has no ADC (ADS1115 / MCP3008) for the analog
-> soil-moisture sensor, so Part 2 hardware is not yet operational. The
-> humidity variable is soil moisture only; no air-humidity data are used.
+> **Current scope.** This repository is the Part 1 Agile package, the Part 2
+> hardware bench-validation evidence, and the Part 3 analysis-pipeline
+> prototype. The Raspberry Pi reads the sensor module's digital output (DO)
+> on GPIO17; there is no ADC (ADS1115 / MCP3008), so the analog output (AO)
+> and continuous soil-moisture percentages are not available. The humidity
+> variable is soil moisture only; no air-humidity data are used.
 
 ## Repository layout
 
 ```
 ProjectSem3_2025/
 ├── data/
+│   ├── hardware/
+│   │   ├── soil_sensor_digital_test_2026-12-14.csv
+│   │   └── soil_sensor_digital_test_2026-12-14_meta.json
 │   ├── raw/
 │   │   ├── simulated_sensor_data.csv
 │   │   └── simulated_sensor_data_meta.json
@@ -48,9 +54,13 @@ ProjectSem3_2025/
 │       └── test_predictions.csv
 ├── docs/
 │   ├── Agile_Process.docx
+│   ├── Part2_Hardware_Validation.docx
 │   ├── Sprint_Burndown.xlsx
 │   └── figures/
-│       └── agile_burndown.png
+│       ├── agile_burndown.png
+│       ├── hardware_setup.jpg
+│       ├── hardware_wiring_diagram.png
+│       └── soil_sensor_digital_test.png
 ├── figures/
 │   ├── denoising_comparison.png
 │   ├── normalized_data.png
@@ -64,6 +74,7 @@ ProjectSem3_2025/
 │   ├── simulate_data.py
 │   ├── preprocess.py
 │   ├── train_models.py
+│   ├── test_soil_sensor.py
 │   └── run_all.py
 ├── requirements.txt
 └── README.md
@@ -125,7 +136,7 @@ ProjectSem3_2025/
   `data/processed/test_predictions.csv`; figures:
   `figures/test_predictions.png` and `figures/lstm_training_loss.png`.
 
-## Current results (20-point simulated hold-out)
+## Part 3 current results (20-point simulated hold-out)
 
 | model | target | RMSE | MAE | R² |
 | --- | --- | ---: | ---: | ---: |
@@ -158,6 +169,46 @@ hours of capacity. As of 14 December 2026: 16.0 estimated hours are Done,
 effort have been recorded. The Agile plan is a planning snapshot; the final
 report will include the real commit history.
 
+## Part 2 hardware validation (digital output)
+
+The Part 2 bench test verified that the soil-moisture module's digital output
+(DO) reaches the Raspberry Pi. It is a functional HIGH/LOW test, not a
+calibrated moisture measurement.
+
+- **Hardware:** Raspberry Pi 4 Model B (Raspberry Pi OS Bookworm, Python 3.11.2)
+  and an FC-28-style soil-moisture module with an on-board comparator. The
+  module's AO output is **not connected** because no ADS1115/MCP3008 ADC is
+  available.
+- **Wiring:** module VCC to Pi 3.3 V, GND to GND, DO to GPIO17 (physical header
+  pin 11); AO left unconnected. The logical wiring is shown in
+  `docs/figures/hardware_wiring_diagram.png`; the bench setup photograph is
+  `docs/figures/hardware_setup.jpg`.
+- **Program:** `src/test_soil_sensor.py` configures GPIO17 as an input with a
+  pull-down resistor, samples every 0.1 s, writes CSV rows, and prints every DO
+  transition in `--watch` mode. A guided dry/wet/dry mode is also available.
+- **Test runs (2026-12-14, local time):**
+  - Dry control (start 21:55:10, 600 s): 5,989 samples, 5,989 HIGH, 0 LOW,
+    0 transitions.
+  - Immersion test (start 22:09:02, about 283 s): 2,824 samples, 2,041 HIGH,
+    783 LOW, 53 transitions. The clean interval was HIGH for 21.741 s, LOW for
+    2.905 s (22:11:22.7-22:11:25.7), then HIGH for 139.376 s to the end of the
+    recording. The LOW interval is consistent with the probe being briefly
+    immersed; the output returned to HIGH after removal.
+- **Result:** qualified pass for the digital path. The rapid transitions before
+  the clean interval indicate some threshold or contact sensitivity, and the
+  comparator threshold was not calibrated. The full write-up is
+  `docs/Part2_Hardware_Validation.docx`; the archived log and metadata are in
+  `data/hardware/`, and the trace is
+  `docs/figures/soil_sensor_digital_test.png`.
+- **Timing note:** the timestamps in the archived second-run CSV were
+  reconstructed from the monotonic elapsed time because the original logger
+  wrote one constant timestamp per row. The deployed program now stamps each
+  sample; this correction does not affect the durations above.
+- **Not a Part 3 dataset:** the DO test gives only 0/1 state and cannot provide
+  the continuous soil-moisture series required for the Part 3 preprocessing,
+  regression and LSTM experiments. Part 3 therefore continues to use the
+  synthetic two-day dataset described above.
+
 ## How to run
 
 Use Python 3.11+ with the packages in `requirements.txt`. The project was
@@ -181,8 +232,11 @@ All paths are relative to the repository root and are created automatically.
 
 ## Next steps (not yet done)
 
-- Acquire an ADS1115/MCP3008 ADC, wire the soil-moisture sensor and complete
-  the Part 2 hardware evidence if the kit becomes available.
+- The Part 2 DO bench test is complete; acquire an ADS1115/MCP3008 ADC to read
+  the AO output, calibrate continuous moisture values, and add repeat trials if
+  the kit becomes available.
+- Use `docs/Part2_Hardware_Validation.docx` and the `data/hardware/` evidence in
+  the final report's hardware section.
 - Keep the workbook current: update task status, completion dates, actual
   hours and the as-of date as work continues.
 - Write the final report chapters (introduction, hardware, software, results
