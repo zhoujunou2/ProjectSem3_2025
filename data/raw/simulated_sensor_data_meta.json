@@ -1,0 +1,24 @@
+{
+  "data_source": "synthetic",
+  "note": "Simulated sensor data. No real ADC/sensor readings were used because the project currently has no ADC (ADS1115 / MCP3008) for the analog soil-moisture sensor. The assignment permits simulated data if declared.",
+  "seed": 42,
+  "start_timestamp": "2026-12-04 00:00:00",
+  "days": 10,
+  "interval_minutes": 30,
+  "n_samples": 480,
+  "soil_moisture_pct": {
+    "model": "8 + 57 * exp(-0.38 * day) + 0.6 * diurnal + AR(1) noise + outliers",
+    "initial": 64.64,
+    "final": 9.4,
+    "outlier_count": 5
+  },
+  "temperature_c": {
+    "model": "22 + 4 * diurnal + 0.5 * slow trend + AR(1) noise + outliers",
+    "outlier_count": 4
+  },
+  "columns": {
+    "timestamp": "sample time (local time, 30-minute interval)",
+    "soil_moisture_pct": "soil moisture in percent (simulated)",
+    "temperature_c": "ambient temperature in degrees Celsius (simulated)"
+  }
+}
