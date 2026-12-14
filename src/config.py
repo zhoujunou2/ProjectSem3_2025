@@ -7,20 +7,20 @@ ROOT = Path(__file__).resolve().parents[1]
 # Data generation / preprocessing settings
 # ---------------------------------------------------------------------------
 SEED = 42
-DAYS = 10
+DAYS = 2
 INTERVAL_MIN = 30
-SAMPLE_COUNT = DAYS * 24 * 60 // INTERVAL_MIN  # 480
-START_TIMESTAMP = "2026-12-04 00:00:00"
+SAMPLE_COUNT = DAYS * 24 * 60 // INTERVAL_MIN  # 96
+START_TIMESTAMP = "2026-12-13 00:00:00"
 MEDIAN_WINDOW = 5  # 2.5 hours at a 30-minute sampling interval
 
 # ---------------------------------------------------------------------------
 # Forecast setting and split
 # ---------------------------------------------------------------------------
-LOOKBACK = 48            # 24 hours of history
+LOOKBACK = 24            # 12 hours of history
 HORIZON = 24             # forecast 12 hours ahead
 TRAIN_FRACTION = 0.8
-TRAIN_END_INDEX = int(SAMPLE_COUNT * TRAIN_FRACTION)  # rows 0..191 are "train"
-VALID_LAST_N = 24        # last 24 training origins are used for validation
+TRAIN_END_INDEX = int(SAMPLE_COUNT * TRAIN_FRACTION)  # rows 0..75 are "train"
+VALID_LAST_N = 24        # last 24 training origins are used for validation (capped by code)
 
 # ---------------------------------------------------------------------------
 # Paths

@@ -4,7 +4,7 @@ The data are synthetic.  They are generated because the project kit currently
 has no ADC (ADS1115 / MCP3008), so the analog soil-moisture sensor cannot be read
 by the Raspberry Pi.  The assignment explicitly allows simulated sensor data if
 that is declared in the report.  This script models what the planned setup
-would have produced: a potted plant that is not watered for ten days, with a
+would have produced: a potted plant that is not watered for two days, with a
 slow soil-moisture drying curve, a daily temperature cycle and measurement
 noise.
 """
@@ -42,7 +42,7 @@ def generate_dataset(seed=SEED):
     days_since_start = hours_since_start / 24.0
     hour_of_day = timestamps.hour.to_numpy(dtype=float) + timestamps.minute.to_numpy(dtype=float) / 60.0
 
-    # --- soil moisture (%, drying from about 65 % to about 16 %) -------------
+    # --- soil moisture (%, drying from about 65 % to about 35 %) -------------
     base = 8.0 + 57.0 * np.exp(-0.38 * days_since_start)
     diurnal = 0.6 * np.sin(2.0 * np.pi * (hour_of_day - 9.0) / 24.0)
     soil = base + diurnal + _ar1_noise(rng, n, 0.20, 0.60)

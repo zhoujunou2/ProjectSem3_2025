@@ -1,6 +1,6 @@
 """Fit and compare a linear-regression baseline and a small LSTM forecaster.
 
-Both models receive the previous 24 hours (48 samples at 30-minute intervals)
+Both models receive the previous 12 hours (24 samples at 30-minute intervals)
 and predict soil moisture and temperature 12 hours (24 samples) ahead.  The
 linear model is the simple baseline required by the assignment; the LSTM is the
 lightweight deep model.
@@ -43,14 +43,15 @@ np.random.seed(SEED)
 
 
 class LSTMRegressor(nn.Module):
-    """A small LSTM that forecasts two targets from a 24-hour window.
+    """A small LSTM that forecasts two targets from a 12-hour window.
 
     The hidden state at the final step is concatenated with the last observed
     moisture/temperature values and the sine/cosine encoding of the *target*
-    timestamp.  The direct observation skip connection lets the small network
-    adapt to the current moisture level instead of relying only on the hidden
-    state; the target-time features tell it which time of day it is forecasting
-    for.  The network remains very small.
+    timestamp.  The output head predicts the change from the last observation
+    (a residual/persistence skip connection), so the model can adapt to the
+    current moisture level instead of relying only on the hidden state; the
+    target-time features tell it which time of day it is forecasting for.  The
+    network remains very small.
     """
 
     def __init__(self, input_size: int, hidden_size: int = 32, num_targets: int = 2):
@@ -66,7 +67,11 @@ class LSTMRegressor(nn.Module):
         last_hidden = self.dropout(last_hidden)
         last_observation = x[:, -1, :2]
         combined = torch.cat([last_hidden, last_observation, target_time_features], dim=1)
-        return self.head(combined)
+        # Residual parameterisation: start from persistence (the last observed
+        # values) and learn the 12-hour change.  This is important for the short
+        # two-day dataset, where a plain LSTM head tends to collapse towards the
+        # training-set mean instead of extrapolating the latest moisture level.
+        return last_observation + self.head(combined)
 
 
 def build_windows(features, timestamps, lookback, horizon):
@@ -283,7 +288,7 @@ def main():
     axes[0].plot(prediction_df["timestamp"], prediction_df["soil_moisture_linear_pct"], "o--", ms=3, label="Linear regression")
     axes[0].plot(prediction_df["timestamp"], prediction_df["soil_moisture_lstm_pct"], "s-", ms=3, label="LSTM")
     axes[0].set_ylabel("Soil moisture (%)")
-    axes[0].set_title("12-hour-ahead forecasts on the held-out test period (last 2 days)")
+    axes[0].set_title("12-hour-ahead forecasts on the held-out test period")
     axes[0].legend(loc="best")
     axes[1].plot(prediction_df["timestamp"], prediction_df["temperature_actual_c"], "k-", lw=2, label="Actual (simulated)")
     axes[1].plot(prediction_df["timestamp"], prediction_df["temperature_linear_c"], "o--", ms=3, label="Linear regression")
