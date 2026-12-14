@@ -1,0 +1,10 @@
+{
+  "soil_moisture": {
+    "min": 8.98,
+    "max": 63.9
+  },
+  "temperature": {
+    "min": 17.26,
+    "max": 26.5
+  }
+}
