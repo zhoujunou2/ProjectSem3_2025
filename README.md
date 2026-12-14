@@ -59,8 +59,10 @@ ProjectSem3_2025/
 │   └── figures/
 │       ├── agile_burndown.png
 │       ├── hardware_setup.jpg
+│       ├── hardware_wiring_closeup.jpg
 │       ├── hardware_wiring_diagram.png
-│       └── soil_sensor_digital_test.png
+│       ├── soil_sensor_digital_test.png
+│       └── terminal_evidence.png
 ├── figures/
 │   ├── denoising_comparison.png
 │   ├── normalized_data.png
@@ -182,7 +184,8 @@ calibrated moisture measurement.
 - **Wiring:** module VCC to Pi 3.3 V, GND to GND, DO to GPIO17 (physical header
   pin 11); AO left unconnected. The logical wiring is shown in
   `docs/figures/hardware_wiring_diagram.png`; the bench setup photograph is
-  `docs/figures/hardware_setup.jpg`.
+  `docs/figures/hardware_setup.jpg`; the sensor-side close-up is
+  `docs/figures/hardware_wiring_closeup.jpg` (Chinese silkscreen masked).
 - **Program:** `src/test_soil_sensor.py` configures GPIO17 as an input with a
   pull-down resistor, samples every 0.1 s, writes CSV rows, and prints every DO
   transition in `--watch` mode. A guided dry/wet/dry mode is also available.
@@ -198,8 +201,8 @@ calibrated moisture measurement.
   the clean interval indicate some threshold or contact sensitivity, and the
   comparator threshold was not calibrated. The full write-up is
   `docs/Part2_Hardware_Validation.docx`; the archived log and metadata are in
-  `data/hardware/`, and the trace is
-  `docs/figures/soil_sensor_digital_test.png`.
+  `data/hardware/`, the trace is `docs/figures/soil_sensor_digital_test.png`, and
+  the terminal run summary is `docs/figures/terminal_evidence.png`.
 - **Timing note:** the timestamps in the archived second-run CSV were
   reconstructed from the monotonic elapsed time because the original logger
   wrote one constant timestamp per row. The deployed program now stamps each

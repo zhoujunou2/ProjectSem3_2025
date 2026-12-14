@@ -74,6 +74,8 @@
     "program": "src/test_soil_sensor.py",
     "hardware_test_figure": "docs/figures/soil_sensor_digital_test.png",
     "wiring_diagram": "docs/figures/hardware_wiring_diagram.png",
-    "hardware_photo": "docs/figures/hardware_setup.jpg"
+    "hardware_photo": "docs/figures/hardware_setup.jpg",
+    "wiring_closeup": "docs/figures/hardware_wiring_closeup.jpg",
+    "terminal_evidence": "docs/figures/terminal_evidence.png"
   }
 }
